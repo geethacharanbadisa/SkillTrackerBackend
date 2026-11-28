@@ -1,1 +1,10 @@
+# Dependencies
+node_modules/
+
+# Environment files (secrets never belong in git)
 *.env
+.env
+.env.local
+
+# Logs
+*.log

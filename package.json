@@ -5,7 +5,11 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "verify:security": "node scripts/verify-security.mjs",
+    "arduino:test": "node --import ./scripts/mock-register.mjs scripts/arduino-mock-test.mjs",
+    "hardware:test": "node scripts/hardware-test.mjs",
+    "flood": "node scripts/flood.mjs"
   },
   "keywords": [],
   "author": "",
@@ -16,11 +20,14 @@
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
+    "express-rate-limit": "^8.2.1",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^9.0.0",
-    "openai": "^6.9.1"
+    "openai": "^6.9.1",
+    "serialport": "^13.0.0"
   },
   "devDependencies": {
+    "mongodb-memory-server": "^11.4.0",
     "nodemon": "^3.1.11"
   }
 }
