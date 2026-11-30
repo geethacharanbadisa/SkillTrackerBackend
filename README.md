@@ -159,16 +159,14 @@ backend.
 | Part | Pin |
 | --- | --- |
 | LCD RS / E / D4 / D5 / D6 / D7 | D7 / D6 / D5 / D4 / D3 / D2 |
-| Green LED (220 ohm to GND) | D8 |
-| Red LED (220 ohm to GND) | D9 |
 | Buzzer | D10 |
 
 Serial protocol, one character per command with no newline:
 
 | Byte | Meaning |
 | --- | --- |
-| `N` | Normal — LCD `NO ATTACK` / `System normal`, green on, red off, buzzer off |
-| `R` | Attack — LCD `ATTACK DETECTED` / `RATE LIMIT`, red on, green off, 400 ms pulse |
+| `N` | Normal — LCD `NO ATTACK` / `System normal`, buzzer off |
+| `R` | Attack — LCD `ATTACK DETECTED` / `RATE LIMIT`, 400 ms buzzer pulse |
 | `S` | Attack — LCD line 2 `SESSION TAKEOVER` |
 | `A`, `I` | Attack — LCD line 2 blank (compatibility with the earlier firmware) |
 | `C` | Normal (compatibility alias for `N`) |

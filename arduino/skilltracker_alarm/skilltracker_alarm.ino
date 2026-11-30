@@ -1,10 +1,8 @@
 /*
-  SkillTracker alarm — LCD + LEDs + buzzer driven over USB serial (9600 baud).
+  SkillTracker alarm — LCD + buzzer driven over USB serial (9600 baud).
 
   Wiring
     LCD 16x2 (HD44780, 4-bit parallel)  RS=D7  E=D6  D4=D5  D5=D4  D6=D3  D7=D2
-    Green LED  -> D8  -> 220 ohm -> GND
-    Red LED    -> D9  -> 220 ohm -> GND
     Buzzer     -> D10 -> GND
 
   Serial protocol (one character, no newline)
@@ -20,8 +18,6 @@
 // RS, E, D4, D5, D6, D7
 LiquidCrystal lcd(7, 6, 5, 4, 3, 2);
 
-const uint8_t GREEN_LED = 8;
-const uint8_t RED_LED = 9;
 const uint8_t BUZZER = 10;
 
 const unsigned long PULSE_MS = 400;  // 400 ms on, 400 ms off
@@ -80,9 +76,6 @@ void drawScreen() {
 void applyState() {
   bool attacking = state != STATE_NORMAL;
 
-  digitalWrite(GREEN_LED, attacking ? LOW : HIGH);
-  digitalWrite(RED_LED, attacking ? HIGH : LOW);
-
   if (attacking) {
     // Restart the pulse immediately so the buzzer reacts at once.
     buzzerOn = true;
@@ -140,13 +133,9 @@ void handleSerial() {
 }
 
 void setup() {
-  pinMode(GREEN_LED, OUTPUT);
-  pinMode(RED_LED, OUTPUT);
   pinMode(BUZZER, OUTPUT);
 
   // Known state before anything else runs.
-  digitalWrite(GREEN_LED, HIGH);
-  digitalWrite(RED_LED, LOW);
   digitalWrite(BUZZER, LOW);
 
   lcd.begin(16, 2);  // before the first lcd.* call

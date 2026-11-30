@@ -1,7 +1,7 @@
 # Hardware checklist — laptop + Arduino Uno
 
-Work through these steps in order. Every step states exactly what the LCD, LEDs and buzzer
-must do, so a failure points at one specific cause instead of "it doesn't work".
+Work through these steps in order. Every step states exactly what the LCD and buzzer must
+do, so a failure points at one specific cause instead of "it doesn't work".
 
 **Wiring assumed** (see the header of `arduino/skilltracker_alarm/skilltracker_alarm.ino`):
 
@@ -9,19 +9,17 @@ must do, so a failure points at one specific cause instead of "it doesn't work".
 | --- | --- |
 | LCD RS / E / D4 / D5 / D6 / D7 | D7 / D6 / D5 / D4 / D3 / D2 |
 | LCD V0 (contrast) | middle leg of a 10k potentiometer |
-| Green LED (+220 Ω) | D8 |
-| Red LED (+220 Ω) | D9 |
 | Buzzer | D10 |
 
-Both LEDs are **active high**, the buzzer is a plain on/off pulse (400 ms on, 400 ms off).
+The buzzer is a plain on/off pulse (400 ms on, 400 ms off).
 The board only ever shows the four states below:
 
-| State | LCD line 1 | LCD line 2 | Green | Red | Buzzer |
-| --- | --- | --- | --- | --- | --- |
-| NORMAL | `NO ATTACK` | `System normal` | on | off | silent |
-| RATE LIMIT | `ATTACK DETECTED` | `RATE LIMIT` | off | on | pulsing |
-| SESSION TAKEOVER | `ATTACK DETECTED` | `SESSION TAKEOVER` | off | on | pulsing |
-| Generic attack | `ATTACK DETECTED` | (blank) | off | on | pulsing |
+| State | LCD line 1 | LCD line 2 | Buzzer |
+| --- | --- | --- | --- |
+| NORMAL | `NO ATTACK` | `System normal` | silent |
+| RATE LIMIT | `ATTACK DETECTED` | `RATE LIMIT` | pulsing |
+| SESSION TAKEOVER | `ATTACK DETECTED` | `SESSION TAKEOVER` | pulsing |
+| Generic attack | `ATTACK DETECTED` | (blank) | pulsing |
 
 ---
 
@@ -40,7 +38,7 @@ The board only ever shows the four states below:
 
 - LCD line 1: `NO ATTACK`
 - LCD line 2: `System normal`
-- Green LED on, red LED off, buzzer silent.
+- Buzzer silent.
 
 **If it differs**
 
@@ -79,12 +77,12 @@ It opens the port, waits 2 s for the Uno to reboot, then sends `N`, `R`, `S`, `N
 
 **Expected sequence**
 
-| Sent | LCD line 1 | LCD line 2 | Green | Red | Buzzer |
-| --- | --- | --- | --- | --- | --- |
-| `N` | `NO ATTACK` | `System normal` | on | off | silent |
-| `R` | `ATTACK DETECTED` | `RATE LIMIT` | off | on | pulsing 400 ms |
-| `S` | `ATTACK DETECTED` | `SESSION TAKEOVER` | off | on | pulsing 400 ms |
-| `N` | `NO ATTACK` | `System normal` | on | off | **stops immediately** |
+| Sent | LCD line 1 | LCD line 2 | Buzzer |
+| --- | --- | --- | --- |
+| `N` | `NO ATTACK` | `System normal` | silent |
+| `R` | `ATTACK DETECTED` | `RATE LIMIT` | pulsing 400 ms |
+| `S` | `ATTACK DETECTED` | `SESSION TAKEOVER` | pulsing 400 ms |
+| `N` | `NO ATTACK` | `System normal` | **stops immediately** |
 
 The run ends with `[hardware] Done. Board left in NORMAL and the port is released.`
 
@@ -96,7 +94,6 @@ The run ends with `[hardware] Done. Board left in NORMAL and the port is release
 | `Failed: Permission denied` / `Access denied` | Serial Monitor or another terminal still holds the port — close it. |
 | First `N` shows nothing, later steps work | Normal: the Uno reboots on open; the backend waits 2 s for exactly this. |
 | `SESSION TAKEOVER` still shows `RATE LIMIT` behind it | Stale sketch: re-upload (line padding was added for this). |
-| Red LED never lights | LED in backwards (long leg = +, to the pin through 220 Ω). |
 | Buzzer never sounds | Passive buzzer wired to a pin it cannot drive, or missing GND. |
 
 ---
@@ -117,7 +114,7 @@ MongoDB Connected
 [arduino] connected on COM3 @ 9600 baud
 ```
 
-**Expected board:** unchanged — LCD `NO ATTACK` / `System normal`, green on, red off, silent.
+**Expected board:** unchanged — LCD `NO ATTACK` / `System normal`, buzzer silent.
 
 **If it differs:** `[arduino] not available (...)` means the port is wrong or busy — fix
 `ARDUINO_PORT` and restart, or plug the board in; the backend retries every 5 s and the site
@@ -133,7 +130,7 @@ keeps working meanwhile.
 **Expected**
 
 - Page shows a green badge `NO ATTACK` / `System normal` and `Arduino connected`.
-- LCD: still `NO ATTACK` / `System normal`; green LED on, red off, buzzer silent.
+- LCD: still `NO ATTACK` / `System normal`; buzzer silent.
 
 **If it differs:** a changed LCD here means the alarm state was already ATTACK before you
 logged in (check the event table); `Arduino not connected` means step 4's port is wrong.
@@ -155,7 +152,7 @@ node scripts/flood.mjs http://localhost:5000
   `[flood] N request(s) were rate limited (HTTP 429).`
 - LCD line 1: `ATTACK DETECTED`
 - LCD line 2: `RATE LIMIT`
-- Red LED on, green off, buzzer pulsing.
+- Buzzer pulsing.
 - Web panel: red `ATTACK DETECTED` · `Too many requests from one address` · `clears in Ns`,
   with a `RATE_LIMIT` row in the event table.
 
@@ -178,7 +175,7 @@ Leave everything alone for **30 seconds** (`ALERT_CLEAR_MS=30000`).
 
 - LCD line 1: `NO ATTACK`
 - LCD line 2: `System normal`
-- Green LED on, red off, buzzer **silent** (it must stop, not wind down).
+- Buzzer **silent** (it must stop, not wind down).
 - Panel badge back to green `NO ATTACK` / `System normal`.
 
 **If it differs:** the board stays in ATTACK only if the backend keeps raising events —
@@ -192,12 +189,12 @@ longer/shortener window, then restart.
 1. Sign in to the same account in window **A**.
 2. Sign in to the same account in window **B** → A is kicked to `/login` with
    *"You were signed out because your account signed in on another device."*
-   **Expected:** LCD unchanged (`NO ATTACK` / `System normal`), green on, buzzer silent.
+   **Expected:** LCD unchanged (`NO ATTACK` / `System normal`), buzzer silent.
 3. Sign in again in A (2nd takeover) → B is kicked. **Expected:** still `NO ATTACK`.
 4. Sign in again in B (3rd takeover) → A is kicked. **Expected now:**
    - LCD line 1: `ATTACK DETECTED`
    - LCD line 2: `SESSION TAKEOVER`
-   - Red LED on, green off, buzzer pulsing.
+   - Buzzer pulsing.
    - Panel: `Repeated session takeover · clears in Ns`, three `SESSION_REPLACED` rows for the
      account, then a `REPEATED_SESSION_TAKEOVER` row.
 
