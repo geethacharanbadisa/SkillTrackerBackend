@@ -45,10 +45,10 @@ async function main() {
   await sleep(OPEN_WAIT_MS);
 
   const steps = [
-    ["N", "NORMAL: LCD 'NO ATTACK', green on, red off, buzzer off"],
-    ["R", "ATTACK: LCD 'RATE LIMIT', red on, buzzer pulsing 400ms"],
-    ["S", "ATTACK: LCD 'SESSION TAKEOVER', red on, buzzer pulsing 400ms"],
-    ["N", "NORMAL again: buzzer must stop immediately"],
+    ["N", "NORMAL: LCD 'NO ATTACK' / 'System normal', buzzer off"],
+    ["R", "ATTACK: LCD 'ATTACK DETECTED' / 'RATE LIMIT', buzzer pulsing 400ms"],
+    ["S", "ATTACK: LCD 'ATTACK DETECTED' / 'SESSION TAKEOVER', buzzer pulsing 400ms"],
+    ["N", "NORMAL again: buzzer must stop at once, LCD back to 'NO ATTACK'"],
   ];
 
   for (const [byte, expectation] of steps) {
